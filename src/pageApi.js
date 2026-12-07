@@ -258,7 +258,9 @@ export const pageApi = {
     if (when.getTime() <= Date.now()) {
       return { ok: false, reason: "The visit must be in the future." };
     }
-    // Confirm the slot still exists on the site's own calendar.
+    // Confirm the slot still exists on the site's own calendar. The API returns
+    // groups of {date, slots:[{start_time, end_time}]}, so compare on start_time;
+    // plain strings are also accepted for robustness.
     const day = String(args.scheduled_at).slice(0, 10);
     const slots = await this.getAvailableSlots({ start_date: day, end_date: day });
     let slotOk = false;
@@ -266,9 +268,12 @@ export const pageApi = {
       for (const group of slots.data) {
         if (group?.date === day && Array.isArray(group?.slots)) {
           slotOk = group.slots.some((s) => {
-            const slotStr = typeof s === "string" ? s : s?.time ?? s?.slot;
-            return String(slotStr) === String(args.scheduled_at) ||
-              String(args.scheduled_at).includes(String(slotStr));
+            const slotStr =
+              typeof s === "string" ? s : s?.start_time ?? s?.time ?? s?.slot;
+            return (
+              String(slotStr) === String(args.scheduled_at) ||
+              String(args.scheduled_at).includes(String(slotStr))
+            );
           });
         }
       }
