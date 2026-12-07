@@ -1,0 +1,83 @@
+{
+  "brand": "The Olan Alum-int Assistant",
+  "networks": [
+    {
+      "name": "olan_assistant",
+      "front_man": "olan_assistant",
+      "hocon": "./olan_assistant.network.json",
+      "description": "Ask The Olan Alum-int about aluminium, glass and interior services, get instant sqm price estimates, check products, and book a free site visit in Nairobi.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What can you install, and what are your opening hours?",
+        "Estimate the price for a 2.5 m by 2 m spider curtain wall in silver finish.",
+        "Book a free site visit for a window installation in Kilimani next week.",
+        "Can I pay my deposit through this chat?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "olan_assistant",
+    "front_man": "olan_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0055CC"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "olan_assistant",
+        "front_man": "olan_assistant",
+        "aliases": [
+          "olan_assistant"
+        ],
+        "url": "olan_assistant"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "get_services",
+      "search_products",
+      "get_gallery",
+      "estimate_price",
+      "get_available_slots",
+      "book_site_visit",
+      "get_my_bookings",
+      "get_my_orders",
+      "send_contact_message"
+    ]
+  }
+}

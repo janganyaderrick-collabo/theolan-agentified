@@ -1,0 +1,80 @@
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
+import { AuthProvider } from "./contexts/AuthContext.jsx";
+import App from "./App.jsx";
+import ScrollRestoration from "./components/ScrollRestoration.jsx";
+import { pageApi } from "./pageApi.js";
+import "./styles/index.css";
+
+// The agent runtime's actions module (public/site-actions.js) calls the page
+// through this object. Set before the app renders, so actions are ready as
+// soon as the assistant boots.
+window.App = { page: pageApi };
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      gcTime: 60 * 60 * 1000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      refetchInterval: false,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    },
+    mutations: {
+      retry: 1,
+      onSuccess: () => {
+        queryClient.invalidateQueries();
+      },
+    },
+  },
+});
+
+export const queryKeys = {
+  products: (filters) => ["products", filters],
+  gallery: (filters) => ["gallery", filters],
+  quote: (params) => ["quote", params],
+  availableSlots: (date) => ["availableSlots", date],
+  orders: (userId, filters) => ["orders", userId, filters],
+  order: (orderId) => ["order", orderId],
+  bookings: (userId, filters) => ["bookings", userId, filters],
+  payment: (checkoutRequestId) => ["payment", checkoutRequestId],
+  adminOrders: (filters) => ["adminOrders", filters],
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <BrowserRouter
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
+      <ScrollRestoration />
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <App />
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 4000,
+              style: {
+                background: "#232932",
+                color: "#F5F4F0",
+                borderRadius: "0.5rem",
+                border: "1px solid #414B55",
+              },
+              success: {
+                iconTheme: { primary: "#0055CC", secondary: "#F5F4F0" },
+              },
+              error: {
+                iconTheme: { primary: "#EF4444", secondary: "#F5F4F0" },
+              },
+            }}
+          />
+        </AuthProvider>
+      </QueryClientProvider>
+    </BrowserRouter>
+  </React.StrictMode>,
+);

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- No <link rel="icon"> existed at all before this, so browsers fell
+         back to requesting /favicon.ico directly — which Vercel's SPA
+         rewrite intercepts and serves index.html for (200 OK, but it's the
+         HTML page, not an image). That's why Google's search result and
+         every browser tab showed a generic globe instead of the logo. -->
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="apple-touch-icon" href="/images/logo.png" />
+
+    <!-- ============================================================
+         SEO — see Docs/AUDIT_LOG.md #60
+
+         IMPORTANT: this is a client-rendered SPA. Google executes JavaScript
+         and will see per-page titles set by useDocumentTitle, but WhatsApp,
+         Facebook and LinkedIn DO NOT run JS — they read only this static head.
+         So the Open Graph tags below are what every shared link shows,
+         whichever page was shared. Keep them generic and accurate.
+
+         The brand domain theolanalumint.co.ke is registered (HostAfrica,
+         10 Sep 2026) but DNS is not yet pointed at the site, so the canonical
+         and og:url below point at a domain that does not answer yet. That is
+         intentional — they are already correct for the cutover.
+         ============================================================ -->
+
+    <title>The Olan Alum-int Ltd — Aluminium &amp; Interior Solutions, Nairobi</title>
+    <meta
+      name="description"
+      content="The Olan Alum-int Ltd designs and installs aluminium windows, doors, curtain walls and partitions, plus glazing, gypsum ceilings, kitchen &amp; wardrobe cabinets, railings and floor tiling in Nairobi, Kenya. Free site visits. Get an instant quote."
+    />
+    <meta name="theme-color" content="#1A1F26" />
+    <link rel="canonical" href="https://theolanalumint.co.ke/" />
+
+    <!-- Open Graph — controls the preview when a link is shared on WhatsApp,
+         which is how most Kenyan customers will pass the site around. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Olan Alum-int Ltd" />
+    <meta property="og:title" content="The Olan Alum-int Ltd — Aluminium &amp; Interior Solutions, Nairobi" />
+    <meta
+      property="og:description"
+      content="Aluminium windows, doors, curtain walls and partitions, plus glazing, ceilings, cabinets, railings and tiling in Nairobi. Free site visits and instant online quotes."
+    />
+    <meta property="og:url" content="https://theolanalumint.co.ke/" />
+    <!-- 1200x630, ~126 KB. It pointed at the 2.3 MB hero photo, which WhatsApp
+         is liable to skip for a link preview (they want roughly under 300 KB). -->
+    <meta property="og:image" content="https://theolanalumint.co.ke/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Modern glass and aluminium home at sunset — The Olan Alum-int Ltd" />
+    <meta property="og:locale" content="en_KE" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The Olan Alum-int Ltd — Aluminium &amp; Interior Solutions, Nairobi" />
+    <meta
+      name="twitter:description"
+      content="Aluminium windows, doors, curtain walls and partitions, plus glazing, ceilings, cabinets, railings and tiling in Nairobi. Free site visits and instant online quotes."
+    />
+    <meta name="twitter:image" content="https://theolanalumint.co.ke/images/og-image.jpg" />
+
+    <!-- Start downloading the hero photo NOW. The <img> only exists once React has
+         downloaded and run, so without this the biggest image on the page waited for all
+         of the app's JavaScript first. The three values MUST match HERO_SRCSET / HERO_SIZES /
+         HERO_FALLBACK in src/pages/HomePage.jsx, or the browser fetches a different file
+         and this becomes a wasted download. (Costs ~40-130 KB on other pages, which never
+         use it — the homepage is the landing page, so that is the better side of the trade.) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/media/hero/hero-1024.485662a2.webp"
+      imagesrcset="/media/hero/hero-640.7586d153.webp 640w, /media/hero/hero-1024.485662a2.webp 1024w, /media/hero/hero-1536.9b26fec6.webp 1536w"
+      imagesizes="(min-width: 1024px) 600px, 100vw"
+      fetchpriority="high"
+    />
+    <!-- Fonts are self-hosted (audit #136): there is no request to Google any more, so no
+         render-blocking stylesheet and no extra connection. The preload starts the one
+         DM Sans file as soon as the HTML arrives. `crossorigin` is REQUIRED on a font
+         preload even for the same origin, or the browser fetches the file twice. The href
+         must match the @font-face in src/styles/index.css. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/dm-sans-latin.c57593e0.woff2" />
+    <!-- The heading font: the hero <h1> is the first thing on the page. Same rules as above. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin.74db058f.woff2" />
+
+    <!-- LocalBusiness structured data. This is what puts a business into
+         Google's local results and the map pack for searches like
+         "aluminium fabricator Nairobi". Static, so crawlers see it without
+         executing any JavaScript. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "The Olan Alum-int Ltd",
+        "description": "Aluminium, glass and interior solutions — windows, doors, curtain walls, partitions, balustrades, shower cubicles, frameless glass, gypsum walls and ceilings, kitchen and wardrobe cabinets, stainless steel railings and floor tiling.",
+        "slogan": "Dream, create, live and inspire",
+        "url": "https://theolanalumint.co.ke/",
+        "sameAs": [
+          "https://www.facebook.com/Theolanalumintltd",
+          "https://www.instagram.com/theolanalumint",
+          "https://x.com/theolanalumint",
+          "https://www.tiktok.com/@the.olan.alumint",
+          "https://www.linkedin.com/in/fredrick-omondi-b653a6419"
+        ],
+        "logo": "https://theolanalumint.co.ke/images/logo.png",
+        "image": "https://theolanalumint.co.ke/images/og-image.jpg",
+        "telephone": "+254712916504",
+        "email": "info@theolanalumint.co.ke",
+        "foundingDate": "2018",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Near Umoja 2 basketball court, Embakasi West",
+          "addressLocality": "Nairobi",
+          "addressCountry": "KE"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Nairobi"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "08:00",
+            "closes": "17:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Saturday",
+            "opens": "08:30",
+            "closes": "13:00"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-charcoal-800 text-warmwhite font-body antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Open Agentic Web assistant. Runs in the visitor's browser on the
+         visitor's own LLM key. The page still works if it fails to load. -->
+    <link rel="stylesheet" href="/assistant.css" />
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask The Olan</h2>
+      <p>Ask about our aluminium, glass and interior services, get an instant sqm price estimate, check products and past work, book a free site visit, or send the team a message. Official prices are set after a site visit.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+    <script type="module" src="/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,414 @@
+/* ============================================================
+   Web fonts — self-hosted (audit #136)
+
+   DM Sans used to come from Google's font servers via a render-blocking <link> in
+   index.html: nothing painted text until that request answered, on top of a second
+   connection to their file host. It is now one same-origin file, preloaded in
+   index.html, cached for a year (vercel.json).
+
+   DM Sans is a VARIABLE font — this one file serves every weight from 400 to 700,
+   which is why a single @font-face covers weights 400/500/600/700. The file is the
+   unmodified Latin subset Google served, so rendering is identical.
+   `font-display: swap`: text shows at once in the system font and switches when the
+   file arrives (it is preloaded, so that is normally immediate).
+
+   HEADINGS use Cormorant Garamond (audit #137) — a second variable file, same rules:
+   one @font-face covers every weight (the site's headings use 600 and 700), and it is
+   preloaded because the hero <h1> is the first thing on the page.
+
+   If you change a file, give it a NEW hashed name and update its rule AND its
+   <link rel="preload"> in index.html — tests/selfHostedFonts.test.js checks they agree.
+   ============================================================ */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.c57593e0.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* size-adjust: the site's heading sizes were all chosen while looking at Georgia (the real
+   font never loaded), and Cormorant Garamond has a much smaller x-height, so at the same
+   font-size it reads noticeably smaller. 112% restores the visual scale without touching a
+   single heading's CSS; it is still narrower than Georgia, so nothing gets wider. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 112%;
+  src: url("/fonts/cormorant-garamond-latin.74db058f.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Global Styles — The Olan Alum-int Design System
+   ============================================================ */
+
+/* Base layer: resets and defaults */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Full-screen height: 100vh first, then 100dvh. 100vh is the height with a phone's browser toolbar
+     HIDDEN, so while the toolbar shows it is TALLER than the visible screen and the whole document
+     becomes scrollable by the difference — on the dashboards (a shell pinned to the screen that scrolls
+     <main> inside) that is the "reached the bottom, but a second swipe moves the page" bug. dvh is the
+     VISIBLE height; browsers that lack it ignore that line and keep vh. Written out here, not as
+     @apply min-h-screen min-h-dvh, and not as two utility classes on an element: Tailwind emits
+     .h-dvh BEFORE .h-screen, so on one element the vh rule would win and the fix would silently
+     do nothing. Audit #140. */
+  body {
+    @apply bg-charcoal-800 text-warmwhite;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Headings use the `heading` family: Cormorant Garamond, self-hosted (audit #137).
+     Before that the family was misspelt "Cormorant Garant" — not a real font, so it never
+     loaded and every heading fell back to Georgia / the device's default serif. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-semibold tracking-tight;
+  }
+
+  /* LINING numerals for the heading font. Cormorant Garamond's default figures are old-style —
+     they sit at different heights and the 1 looks like a capital I, so a statistics row read
+     "I+ Years" and prices in a heading were hard to scan. `lnum` gives ordinary, even figures.
+     `.font-heading` covers non-heading elements that use the family (e.g. the animated
+     stat counters, which also set tabular-nums — the two features combine). */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-heading {
+    font-feature-settings: "lnum" 1;
+  }
+
+  h1 {
+    @apply text-4xl md:text-5xl lg:text-6xl;
+  }
+  h2 {
+    @apply text-3xl md:text-4xl;
+  }
+  h3 {
+    @apply text-2xl md:text-3xl;
+  }
+  h4 {
+    @apply text-xl md:text-2xl;
+  }
+  h5 {
+    @apply text-lg md:text-xl;
+  }
+  h6 {
+    @apply text-base md:text-lg;
+  }
+
+  /* Focus styles for accessibility */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-cobalt;
+  }
+
+  /* Smooth transitions for interactive elements */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply transition-colors duration-200;
+  }
+}
+
+/* Component layer: reusable patterns */
+@layer components {
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md
+           bg-cobalt text-white font-body font-medium text-sm
+           hover:bg-cobalt-600 active:bg-cobalt-700
+           focus-visible:outline-cobalt-300
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md
+           border border-gold text-gold font-body font-medium text-sm
+           hover:bg-gold/10 active:bg-gold/20
+           focus-visible:outline-gold
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200;
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md
+           text-warmwhite font-body font-medium text-sm
+           hover:bg-white/10 active:bg-white/20
+           focus-visible:outline-warmwhite
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200;
+  }
+
+  /* Form input — Mobile-first with touch optimizations */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-md
+           bg-charcoal-700 border border-silver-600
+           text-warmwhite placeholder-silver-500
+           focus:border-cobalt focus:ring-1 focus:ring-cobalt
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200
+           text-base /* Prevents iOS zoom on focus */
+           md:text-sm; /* Smaller on desktop */
+  }
+
+  /* Touch-target friendly buttons on mobile */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md
+           bg-cobalt text-white font-body font-medium text-sm
+           hover:bg-cobalt-600 active:bg-cobalt-700
+           focus-visible:outline-cobalt-300
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200
+           min-h-[44px] /* Minimum 44px touch target */
+           md:min-h-[auto];
+  }
+
+  /* Minimum 44px touch targets for interactive elements */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+  }
+
+  /* Prevent zoom on input focus (iOS) */
+  @supports (-webkit-touch-callout: none) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  /* Form label */
+  .input-label {
+    @apply block text-sm font-medium text-silver-300 mb-1.5;
+  }
+
+  /* Form error text */
+  .input-error {
+    @apply text-red-400 text-xs mt-1;
+  }
+
+  /* Card */
+  /* p-4 on phones, p-6 from sm up. At p-6 everywhere, a stat card showing one
+     number was ~200px tall on a phone, so a dashboard of twelve became an
+     enormous scroll. Applies to every .card in the app. */
+  .card {
+    @apply bg-charcoal-700 rounded-lg border border-charcoal-600 shadow-card p-4 sm:p-6;
+  }
+
+  /* Filter tab strip.
+     On a phone these wrapped onto three rows, pushing all content below the
+     fold before anything useful appeared. Now a single horizontally scrollable
+     row on mobile, wrapping normally from sm up. The child rule stops the
+     buttons squashing inside the scroll container. */
+  .filter-tabs {
+    @apply flex gap-2 mb-6 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0;
+  }
+  .filter-tabs > * {
+    @apply flex-shrink-0 whitespace-nowrap;
+  }
+
+  /* Status badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-cobalt {
+    @apply bg-cobalt/20 text-cobalt-300;
+  }
+
+  .badge-charcoal {
+    @apply bg-charcoal-600 text-silver-300;
+  }
+
+  .badge-scheduled {
+    @apply bg-cobalt/20 text-cobalt-300;
+  }
+  .badge-completed {
+    @apply bg-green-500/20 text-green-400;
+  }
+  .badge-cancelled {
+    @apply bg-red-500/20 text-red-400;
+  }
+
+  /* Order status badges — state machine: quoted → confirmed → fabrication → ready → installed */
+  .badge-quoted {
+    @apply bg-amber-500/20 text-amber-400;
+  }
+  .badge-confirmed {
+    @apply bg-cobalt/20 text-cobalt-300;
+  }
+  .badge-fabrication {
+    @apply bg-purple-500/20 text-purple-400;
+  }
+  .badge-ready {
+    @apply bg-teal-500/20 text-teal-400;
+  }
+  .badge-installed {
+    @apply bg-green-500/20 text-green-400;
+  }
+
+  /* Payment status badges */
+  .badge-unpaid {
+    @apply bg-red-500/20 text-red-400;
+  }
+  /* Some money received, but less than the required deposit. Distinct from
+     deposit_received so staff can tell at a glance that work should not start. */
+  .badge-partially_paid {
+    @apply bg-orange-500/20 text-orange-400;
+  }
+  .badge-deposit_received {
+    @apply bg-amber-500/20 text-amber-400;
+  }
+  .badge-paid_in_full {
+    @apply bg-green-500/20 text-green-400;
+  }
+  .badge-pending {
+    @apply bg-yellow-500/20 text-yellow-400;
+  }
+  .badge-success {
+    @apply bg-green-500/20 text-green-400;
+  }
+  /* Badge for failed */
+  .badge-failed {
+    @apply bg-red-500/20 text-red-400;
+  }
+
+  /* Hero curved image - for split layout hero section */
+  .hero-image-curved {
+    clip-path: ellipse(85% 100% at 100% 50%);
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .hero-image-curved-mobile {
+    clip-path: ellipse(95% 100% at 50% 50%);
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+/* Full-screen height that follows the VISIBLE screen (see the note on body above).
+   h-app-screen pins a dashboard shell; min-h-app-screen is for full-screen pages/loaders. */
+@layer utilities {
+  .h-app-screen {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .min-h-app-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+/* Animation utilities - hero section effects */
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+    opacity: 0;
+  }
+
+  .animate-slide-in-left {
+    animation: slideInLeft 0.8s ease-out forwards;
+    opacity: 0;
+  }
+
+  .animate-slide-in-right {
+    animation: slideInRight 0.8s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    0% {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    0% {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Premium infinite marquee animation for product carousel */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .animate-marquee {
+    animation: marquee 30s linear infinite;
+  }
+}
+
+/* Continuous Products Carousel - Right to Left */
+.carousel-container {
+  animation: scrollLeft 30s linear infinite;
+  display: flex;
+}
+
+.carousel-container:hover {
+  animation-play-state: paused;
+}
+
+@keyframes scrollLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(-100% / 2));
+  }
+}
+
+/* Gallery columns for xs breakpoint */
+@layer utilities {
+  .xs\:columns-2 {
+    columns: 2;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "olan_assistant",
+      "front_man": "olan_assistant",
+      "aliases": [
+        "olan_assistant"
+      ],
+      "url": "olan_assistant"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
